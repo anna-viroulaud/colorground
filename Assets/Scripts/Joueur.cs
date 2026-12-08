@@ -1,19 +1,31 @@
 using UnityEngine;
 
 [RequireComponent(typeof(Rigidbody))]
+[RequireComponent(typeof(AudioSource))]
 public class Joueur : MonoBehaviour
 {
     Rigidbody corps;
+    AudioSource audioSource;
     float vitesse = 6f;
     float forceSaut = 6f;
     public GestionPartie gestion;
     public Transform brasGauche;
     public Transform brasDroit;
     public float douceur = 10f;
+    public AudioClip sonSaut;
+    public AudioClip sonChute;
+    public AudioClip sonAmbiance;
 
     void Start()
     {
         corps = GetComponent<Rigidbody>();
+        audioSource = GetComponent<AudioSource>();
+        if (sonAmbiance != null && audioSource != null)
+        {
+            audioSource.clip = sonAmbiance;
+            audioSource.loop = true;
+            audioSource.Play();
+        }
     }
 
     void Update()
@@ -37,9 +49,12 @@ public class Joueur : MonoBehaviour
         if (Input.GetButtonDown("Jump") && estAuSol)
         {
             corps.AddForce(Vector3.up * forceSaut, ForceMode.Impulse);
+            if (sonSaut != null && audioSource != null)
+            {
+                audioSource.PlayOneShot(sonSaut);
+            }
         }
 
-        // Les bras : levés en l'air pendant le saut, le long du corps au sol
         float angle = 20f;
         if (estAuSol == false)
         {
@@ -65,6 +80,10 @@ public class Joueur : MonoBehaviour
         }
         if (autre.CompareTag("Chute"))
         {
+            if (sonChute != null && audioSource != null)
+            {
+                audioSource.PlayOneShot(sonChute);
+            }
             gestion.Terminer("Tombé ! Manche " + gestion.manche);
         }
     }
